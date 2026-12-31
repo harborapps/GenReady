@@ -1,0 +1,3 @@
+# Security
+This v0.1 prototype serves unauthenticated HTTP telemetry on a trusted local Wi-Fi network. Do not port-forward it, expose it to the internet, or place it on a shared/untrusted network. Use a dedicated restricted network or USB serial; do not log credentials. No control actions are accepted over HTTP. The physical USB serial interface can record maintenance metadata.
+Keep local_config.h private. Security updates, authenticated API, TLS and signed firmware delivery are future work. Please report vulnerabilities privately to the repository maintainer (use GitHub private vulnerability reporting if enabled).

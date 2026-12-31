@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+include/local_config.h
+include/dashboard_generated.h
+build/
+__pycache__/
+*.pyc

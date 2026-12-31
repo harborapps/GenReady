@@ -1,0 +1,2 @@
+# Contributing
+Use small changes with tests, link component datasheets, document actual versus assumed ratings, and clearly label simulated and unavailable data. Run `bash scripts/test.sh` and compile both PlatformIO environments before submitting. Do not commit credentials. New actuator integrations require an independent controller, explicit safe-state analysis, hardware-in-the-loop verification and professional review; direct mains/fuel/start outputs are outside this prototype's scope.

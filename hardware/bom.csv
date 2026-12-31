@@ -1,0 +1,12 @@
+item,quantity,phase,estimated_USD_low,estimated_USD_high,notes
+ESP32-S3 DevKitC-1,1,bench,10,25,Verify board revision
+USB data cable and isolated approved supply,1,bench,8,20,Standalone bench power
+Conditioned isolated DC voltage transducer,2,design,25,80,Per unit; separate bank ranges
+Isolated true RMS AC voltage transducer,2,design,40,120,Per unit; professional installation
+Isolated complementary status contact interface,1,design,20,60,Validate fault states
+Protected isolated DC DC supply,1,design,25,80,Select after power architecture
+Industrial enclosure and protection,1,design,30,120,Environmental and electrical assessment
+DS3231 RTC,1,future,5,15,Offline clock driver not implemented
+Rated DC current sensor,2,future,40,150,Per unit; isolation and fault current review
+Isolated AC energy meter,1,future,60,200,Modbus driver pending
+Temperature and RPM interface,1,future,25,80,Model and independent isolation TBD

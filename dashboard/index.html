@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GenReady Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#10171a;--panel:#1a2428;--line:#344348;--muted:#a9b9bc;--green:#7ee2a8;--warn:#ffd28b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f0f7f7;font:16px/1.5 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:32px;margin:0;letter-spacing:-1px}h1 span{color:var(--green)}h2{font-size:19px;margin:24px 0 12px}.muted,small{color:var(--muted)}.pill{padding:6px 12px;font-weight:600;border:1px solid var(--line);border-radius:99px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.tile,.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px}.tile span{display:block;color:var(--muted);font-size:14px}.tile strong{display:block;font-size:27px;font-variant-numeric:tabular-nums;margin:5px 0}.notice{margin:14px 0;padding:12px 16px;border:1px solid #876b3e;border-radius:10px;color:var(--warn);background:#2d281c}.good{color:var(--green)}.bad{color:var(--warn)}.panel p{margin:5px 0}.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.chart{width:100%;height:130px;display:block}footer{margin-top:24px;font-size:13px;color:var(--muted)}@media(max-width:500px){main{padding:15px}.tile{padding:13px}h1{font-size:26px}.grid{grid-template-columns:1fr 1fr}.tile strong{font-size:23px}}
+</style></head>
+<body><main>
+<header><div><h1>Gen<span>Ready</span></h1><div class="muted">Standby generator monitor</div></div><div id="connection" class="pill">Connecting…</div></header>
+<div id="notice" class="notice" role="status">Waiting for telemetry. Monitoring only; no start or transfer controls.</div>
+<h2>System overview</h2><div class="grid">
+<div class="tile"><span>Engine state</span><strong id="engine">—</strong><small>Observed run contact</small></div>
+<div class="tile"><span>Tracked runtime</span><strong id="runtime">—</strong><small>Since monitoring began</small></div>
+<div class="tile"><span>AC output L1–N</span><strong id="l1">—</strong><small>RMS transducer</small></div>
+<div class="tile"><span>AC output L2–N</span><strong id="l2">—</strong><small>RMS transducer</small></div></div>
+<h2>Battery monitoring</h2><div class="grid">
+<div class="tile"><span>12 V starting battery</span><strong id="starter">—</strong><small id="smin">Minimum: —</small></div>
+<div class="tile"><span>24 V buffer bank</span><strong id="buffer">—</strong><small id="bmin">Minimum: —</small></div></div>
+<div class="panel" style="margin-top:12px"><div class="row"><b>Buffer voltage trend</b><small>Latest session • last 60 samples</small></div>
+<svg class="chart" id="chart" viewBox="0 0 600 130" preserveAspectRatio="none" role="img" aria-label="Buffer voltage trend">
+<path d="M0 15 H600 M0 65 H600 M0 115 H600" fill="none" stroke="#344348"/><path id="trend" fill="none" stroke="#7ee2a8" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><small id="range">No valid samples</small>
+<p class="muted">Voltage and observed minimum are diagnostic hints, not a capacity or state-of-health measurement.</p></div>
+<h2>Exercise and maintenance</h2><div class="panel">
+<div class="row"><b>14-day exercise reminder</b><span id="due" class="pill">—</span></div>
+<p id="last" class="muted">Last operator-confirmed exercise: —</p><p id="next" class="muted">Next due: —</p><p id="storage" class="muted">Persistence: —</p>
+<p class="muted">Record only a completed, inspected exercise using the local USB serial command. Run the generator using its independent controller.</p>
+</div><footer id="footer">Local network • read-only • GenReady v0.1.0</footer>
+</main><script>
+const el=id=>document.getElementById(id), put=(id,text)=>el(id).textContent=text;
+const volts=v=>Number.isFinite(v)?v.toFixed(2)+' V':'—';
+const stamp=t=>t?new Date(t*1000).toLocaleString():'Not recorded';
+let history=[], lastBoot=null;
+function clearReadings(){
+  for(const id of ['engine','runtime','l1','l2','starter','buffer','due'])put(id,'—');
+  put('smin','Minimum: —');put('bmin','Minimum: —');
+  put('last','Last operator-confirmed exercise: —');put('next','Next due: —');put('storage','Persistence: unknown');
+  history=[];el('trend').setAttribute('d','');put('range','No valid samples');
+}
+function draw(v){
+  history.push(Number.isFinite(v)?v:null);if(history.length>60)history.shift();
+  const valid=history.filter(Number.isFinite);
+  if(!valid.length){el('trend').setAttribute('d','');put('range','No valid samples');return;}
+  const lo=Math.min(...valid)-.2,hi=Math.max(...valid)+.2;let path='',pen=false;
+  history.forEach((n,i)=>{if(n===null){pen=false;return;}path+=(pen?' L':' M')+(i*600/59).toFixed(1)+' '+(115-(n-lo)/(hi-lo)*100).toFixed(1);pen=true;});
+  el('trend').setAttribute('d',path);put('range','Observed range: '+Math.min(...valid).toFixed(2)+' – '+Math.max(...valid).toFixed(2)+' V');
+}
+function render(d){
+  if(lastBoot!==d.boot_id){history=[];lastBoot=d.boot_id;}
+  put('connection','Connected');el('connection').className='pill good';
+  const sim=d.source==='simulation';
+  put('notice',sim?'SIMULATION — illustrative values; no real equipment connected.':d.calibrated?'Monitoring only • verify readings with independent instruments.':'UNCALIBRATED — physical measurements disabled.');
+  put('engine',({running:'Running',stopped:'Stopped',unknown:'Unknown'})[d.engine]||'Unknown');
+  put('runtime',(d.runtime_seconds/3600).toFixed(2)+' h');
+  for(const [id,key] of [['l1','l1_v'],['l2','l2_v'],['starter','starter_v'],['buffer','buffer_v']])put(id,volts(d[key]));
+  put('smin','Boot minimum: '+volts(d.starter_min_v));put('bmin','Boot minimum: '+volts(d.buffer_min_v));draw(d.buffer_v);
+  put('due',({due:'Due',scheduled:'Scheduled',clock_unknown:'Clock unavailable'})[d.exercise_status]||'Unknown');
+  put('last','Last operator-confirmed exercise: '+stamp(d.last_exercise_epoch));
+  put('next','Next due: '+(d.exercise_status==='clock_unknown'?'Unknown':d.last_exercise_epoch?stamp(d.last_exercise_epoch+d.exercise_days*86400):'Now'));
+  put('storage','Persistence: '+(d.storage_ok?'Available':'Warning — records may be lost'));
+  put('footer','Local network • read-only • GenReady '+d.version+' • '+new Date().toLocaleTimeString());
+}
+async function refresh(){
+  try{
+    const response=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    render(await response.json());
+  }catch(e){
+    clearReadings();put('connection','Offline');el('connection').className='pill bad';
+    put('notice','No live telemetry. Readings cleared; check the ESP32 connection.');
+  }finally{setTimeout(refresh,2000);}
+}
+refresh();
+</script></body></html>
