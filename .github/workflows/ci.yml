@@ -17,3 +17,32 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install platformio==6.1.18
       - run: pio run -e esp32s3-demo -e esp32s3-monitor
+      - run: pio run -d display
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GenReady-display-firmware
+          path: display/.pio/build/esp32s3-tft/firmware.bin
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.3"
+          channel: stable
+      - run: python3 mobile/tool/bootstrap.py
+      - working-directory: mobile/.generated
+        run: flutter pub get
+      - working-directory: mobile/.generated
+        run: flutter test
+      - working-directory: mobile/.generated
+        run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GenReady-Android-debug-APK
+          path: mobile/.generated/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error

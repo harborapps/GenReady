@@ -4,7 +4,7 @@
 
 A standby generator can kill through carbon monoxide, electrical shock/backfeed, fire, high-current battery arcs, moving parts and unexpected automatic starts. A modified generator may no longer meet its listing or local installation requirements.
 
-- Keep fuel control, overspeed, oil pressure, engine temperature, emergency stops, overcurrent protection, battery protection, anti-islanding and transfer interlocks independent of GenReady. No GPIO is assigned to actuation.
+- Keep fuel control, overspeed, oil pressure, engine temperature, emergency stops, overcurrent protection, battery protection, anti-islanding and transfer interlocks independent of GenReady. No GPIO is assigned to actuation. Companion command requests can change simulation state only; no live controller connection exists.
 - Never connect the ESP32 directly to 12/24 V batteries, alternator output, starter circuits, generator AC or utility mains. Use professionally specified isolation, signal conditioning, fused feeds, transient protection and an enclosure. A generic voltage divider, breadboard or unverified hobby AC module is not a safe high-energy interface.
 - Treat battery banks as high-energy sources even at low voltage; the rated alternator output can exceed 5 kW.
 - Use a compatible, listed and independently controlled transfer arrangement. Never backfeed a building, parallel utility power or bypass original protective circuits. A qualified electrician must evaluate the entire conversion (including grounding, neutral bonding, leg capacity, transfer mode, conductor protection and permits).

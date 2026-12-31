@@ -1,6 +1,7 @@
 # Roadmap
 - **v0.1 — starter:** read-only simulation and calibrated input prototype, runtime, biweekly reminder, battery voltage and AC leg monitoring.
-- **v0.2 — robust hardware:** validated isolated DC/AC transducers, fault diagnostics, RTC, monotonic log retention, bench and HIL tests.
+- **v0.2 — companion interfaces:** Flutter phone app, ESP32 indoor display, authenticated simulation command testing.
+- **v0.2 follow-up — robust hardware:** validated isolated DC/AC transducers, fault diagnostics, RTC, monotonic log retention, bench and HIL tests.
 - **v0.3 — battery health:** chemistry-specific SOC and charge tracking (calibrated current), crank sag capture with adequate sample rate, capacity/condition evidence, temperature, separate starting and buffer banks.
 - **v0.4 — maintenance:** configurable service intervals and runtime reminders, persistent timestamped history/events, CSV export, exercise reports.
 - **v0.5 — generator diagnostics:** RPM, frequency, current, power, kWh, temperatures, oil-pressure status and optional independently measured fuel consumption.

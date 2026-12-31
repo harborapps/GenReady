@@ -5,3 +5,5 @@ include/dashboard_generated.h
 build/
 __pycache__/
 *.pyc
+mobile/.generated/
+display/include/local_config.h

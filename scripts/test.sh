@@ -4,6 +4,12 @@ cd "$(dirname "$0")/.."
 mkdir -p build
 g++ -std=c++17 -Wall -Wextra -Werror -Iinclude test/native/test_core.cpp -o build/test_core
 ./build/test_core
+g++ -std=c++17 -Wall -Wextra -Werror -Iinclude test/native/test_commands.cpp -o build/test_commands
+./build/test_commands
+echo "Command gate tests passed"
+g++ -std=c++17 -Wall -Wextra -Werror -Idisplay/include display/test/test_display.cpp -o build/test_display
+./build/test_display
+echo "Display logic tests passed"
 python3 scripts/embed_dashboard.py
 python3 - <<'PY'
 from pathlib import Path

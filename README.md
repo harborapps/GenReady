@@ -4,7 +4,17 @@
 
 An open-source, local-first ESP32 standby generator monitor for real-time diagnostics, battery condition trends, generator runtime, and preventative maintenance.
 
-> **v0.1.0 — development/bench prototype.** GenReady does not start or stop an engine, operate a fuel valve, control excitation, switch mains power, or replace an independent safety controller. Do not use this prototype for unattended operation or direct connections to generator, battery, or utility circuits.
+> **v0.2.0 — development/bench prototype.** GenReady does not start or stop a real engine, operate a fuel valve, control excitation, switch mains power, or replace an independent safety controller. Do not use this prototype for unattended operation or direct connections to generator, battery, or utility circuits.
+
+## Companion devices
+
+| Interface | Hardware | Status |
+| --- | --- | --- |
+| GenReady Monitor | Browser | Local web dashboard |
+| [GenReady Connect](mobile/README.md) | Android/iOS phone | Flutter app; Android APK build in CI |
+| [GenReady Station](display/README.md) | ESP32-S3 + ST7789 TFT | Desk, fridge or wall display firmware |
+
+Both companions retrieve the same telemetry directly from the genset ESP32. Authenticated, explicitly confirmed start/stop/exercise requests work **only on demo firmware** after its simulator prechecks. Live control remains locked; see [local control protocol and commissioning gates](docs/local-control.md). No cloud runtime server is required.
 
 ## Current features
 
@@ -51,6 +61,7 @@ The first candidate system is a Generac Guardian 005242-0 engine/enclosure reuse
 - [Bill of materials](hardware/bom.csv)
 - [Commissioning and test plan](docs/commissioning.md)
 - [Telemetry API](docs/api.md)
+- [Local command protocol](docs/local-control.md)
 - [Development roadmap](ROADMAP.md)
 - [Security](SECURITY.md)
 

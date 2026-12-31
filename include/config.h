@@ -20,6 +20,10 @@
 #define GENREADY_CALIBRATED 0
 #endif
 
+#ifndef GENREADY_COMMAND_TOKEN
+#define GENREADY_COMMAND_TOKEN ""
+#endif
+
 namespace config {
 struct Channel {
   uint8_t pin;

@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ArduinoJson.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <Preferences.h>
@@ -8,6 +9,7 @@
 #include <esp_system.h>
 #include "config.h"
 #include "core.h"
+#include "command_core.h"
 #include "dashboard_generated.h"
 
 namespace {
@@ -19,7 +21,9 @@ struct State { uint64_t runtimeMs = 0, lastExercise = 0; };
 State saved;
 bool storageOk = false, persistenceReady = false, runObserved = false;
 uint64_t observedRunMs = 0;
-uint32_t previousSample = 0, previousSave = 0, bootId = 0;
+uint32_t previousSample = 0, previousSave = 0, bootId = 0, sampledAt = 0;
+gr::DemoControl demoControl;
+const char* lastCommand = "none";
 gr::Engine engine = gr::Engine::Unknown;
 float startV = NAN, bufferV = NAN, l1V = NAN, l2V = NAN;
 float minStart = NAN, minBuffer = NAN;
@@ -59,7 +63,7 @@ void sample(uint32_t now) {
   gr::Engine previous = engine;
   if (demo) {
     // Repeating 2-minute illustrative run. Never drives physical outputs.
-    bool running = ((now / 1000) % 120) >= 60;
+    bool running = demoControl.state(now);
     engine = running ? gr::Engine::Running : gr::Engine::Stopped;
     startV = running ? 14.1f : 12.7f;
     bufferV = running ? 28.0f : 25.6f;
@@ -87,11 +91,44 @@ void sample(uint32_t now) {
     persist();
   }
   minTrack(minStart, startV); minTrack(minBuffer, bufferV);
+  sampledAt = now;
 }
 String jsonFloat(float v) { return isfinite(v) ? String(v, 2) : String("null"); }
 String u64(uint64_t n) {
   char buf[24]; snprintf(buf,sizeof(buf),"%llu",static_cast<unsigned long long>(n));
   return String(buf);
+}
+bool commandsEnabled() { return demo && gr::validToken(GENREADY_COMMAND_TOKEN); }
+gr::Precheck precheck() {
+  gr::Precheck p;
+  p.simulation=demo; p.enabled=commandsEnabled(); p.sampleFresh=millis()-sampledAt<=3000;
+  p.storageOk=storageOk; p.engine=engine; p.starter=startV; p.buffer=bufferV;
+  return p;
+}
+void commandReply(int code,const char* result) {
+  server.sendHeader("Cache-Control","no-store");
+  String body="{\"result\":\"" + String(result) + "\"}";
+  server.send(code,"application/json",body);
+}
+void handleCommand() {
+  // No token can enable LIVE commands; there are no actuator outputs.
+  if (!commandsEnabled()) { commandReply(403,demo?"commands_not_configured":"live_controller_not_commissioned"); return; }
+  if (!gr::authorized(GENREADY_COMMAND_TOKEN, server.header("Authorization").c_str())) {
+    commandReply(401,"unauthorized"); return;
+  }
+  String body=server.arg("plain");
+  if (body.length()==0 || body.length()>256) { commandReply(400,"invalid_body"); return; }
+  JsonDocument req;
+  if (deserializeJson(req,body) || !req.is<JsonObject>() || !req["action"].is<const char*>()) {
+    commandReply(400,"invalid_body"); return;
+  }
+  gr::Action a=gr::actionFrom(req["action"].as<const char*>());
+  const char* decision=gr::check(precheck(),a);
+  if(strcmp(decision,"ready")) { commandReply(409,decision); return; }
+  demoControl.apply(a,millis());
+  lastCommand=a==gr::Action::Start?"simulated_start":a==gr::Action::Stop?"simulated_stop":"simulated_exercise";
+  sample(millis()); // status immediately reflects accepted simulation transition
+  commandReply(200,lastCommand);
 }
 String statusJson() {
   uint64_t now = epoch();
@@ -99,7 +136,7 @@ String statusJson() {
   const char* dueName = due == gr::Due::Due ? "due" :
     due == gr::Due::Scheduled ? "scheduled" : "clock_unknown";
   String s; s.reserve(768);
-  s += "{\"version\":\"0.1.0\",\"source\":\""; s += demo ? "simulation" : "monitor";
+  s += "{\"version\":\"0.2.0\",\"source\":\""; s += demo ? "simulation" : "monitor";
   s += "\",\"calibrated\":"; s += GENREADY_CALIBRATED ? "true" : "false";
   s += ",\"engine\":\""; s += engineName(); s += "\"";
   s += ",\"boot_id\":" + String(bootId);
@@ -116,6 +153,10 @@ String statusJson() {
   s += ",\"exercise_status\":\""; s += dueName; s += "\"";
   s += ",\"storage_ok\":"; s += storageOk ? "true" : "false";
   s += ",\"observed_run\":"; s += runObserved ? "true" : "false";
+  s += ",\"command_mode\":\""; s += demo ? "simulation" : "locked"; s += "\"";
+  s += ",\"commands_enabled\":"; s += commandsEnabled() ? "true" : "false";
+  s += ",\"start_precheck\":\""; s += gr::check(precheck(),gr::Action::Start); s += "\"";
+  s += ",\"last_command\":\""; s += lastCommand; s += "\"";
   s += "}";
   return s;
 }
@@ -181,11 +222,14 @@ void setup() {
       server.sendHeader("Cache-Control","no-store");
       server.send(200,"application/json",statusJson());
     });
+    const char* headers[]={"Authorization"};
+    server.collectHeaders(headers,1);
+    server.on("/api/command", HTTP_POST, handleCommand);
     server.onNotFound([](){server.send(404,"text/plain","Not found");});
     server.begin();
   } else WiFi.mode(WIFI_OFF);
   sample(millis());
-  Serial.println("GenReady monitor only. Enter status for JSON.");
+  Serial.println("GenReady: live control locked. Enter status for JSON.");
 }
 void loop() {
   uint32_t now = millis();

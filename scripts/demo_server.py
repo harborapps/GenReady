@@ -13,7 +13,7 @@ def telemetry(elapsed, epoch):
     cycles, phase = divmod(elapsed, 120)
     running = phase >= 60
     return {
-        "version": "0.1.0", "source": "simulation", "calibrated": False,
+        "version": "0.2.0-preview", "source": "simulation", "calibrated": False,
         "engine": "running" if running else "stopped", "boot_id": 1,
         "runtime_seconds": 462240 + cycles * 60 + max(0, phase - 60),
         "starter_v": 14.1 if running else 12.7,
@@ -22,6 +22,8 @@ def telemetry(elapsed, epoch):
         "starter_min_v": 12.7, "buffer_min_v": 25.6, "clock_epoch": int(epoch),
         "last_exercise_epoch": 0, "exercise_days": 14, "exercise_status": "due",
         "storage_ok": False, "observed_run": False,
+        "command_mode": "locked", "commands_enabled": False,
+        "start_precheck": "preview_only", "last_command": "none",
     }
 
 class Handler(BaseHTTPRequestHandler):
