@@ -45,6 +45,10 @@ Both companions retrieve the same telemetry directly from the genset ESP32. Auth
 
 The dashboard's **simulation** label is intentional. The monitor build defaults to uncalibrated; it does not invent hardware data.
 
+## Planned controller configurations
+
+GenReady will support **Retrofit** (existing compatible genset controller retained) and **Standalone** (purpose-built sequencer, no factory/general-purpose controller). See [Standalone architecture proposal](docs/standalone-controller.md). Both require independent protective functions and compatible listed transfer equipment; live commands remain locked.
+
 ## Reference architecture
 
 The first candidate system is a Generac Guardian 005242-0 engine/enclosure reused with a Prestolite/Leece-Neville A0014743JB ignition-excited 24 V/200 A alternator, a suitably protected 24 V battery/inverter system and a compatible listed transfer/standby controller. It is a **proposed**, not commissioned, conversion. Other generator heads can be monitored through equivalent isolated interfaces.
