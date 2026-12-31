@@ -10,3 +10,9 @@ DS3231 RTC,1,future,5,15,Offline clock driver not implemented
 Rated DC current sensor,2,future,40,150,Per unit; isolation and fault current review
 Isolated AC energy meter,1,future,60,200,Modbus driver pending
 Temperature and RPM interface,1,future,25,80,Model and independent isolation TBD
+ESP32-S3 DevKitC-1 (Station),1,companion,10,25,Separate indoor display board
+240x320 ST7789 color TFT breakout,1,companion,12,30,Verify module logic and power
+Momentary buttons,2,companion,1,4,Per unit
+USB 5V approved supply and cable,1,companion,10,25,Indoor display independent power
+Enclosure and fasteners,1,companion,6,15,Parametric prototype; measured fit required
+Covered magnet mounting accessories or wall fasteners,1,companion,4,12,Optional; retention and anchoring review
